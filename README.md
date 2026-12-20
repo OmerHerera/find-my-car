@@ -103,7 +103,7 @@ localStorage   Next route handlers
 - **State:** React state backed by a small repository boundary.
 - **Mock data:** browser `localStorage`; no infrastructure required.
 - **Backend:** Next.js Node route handlers with Zod request validation.
-- **Database:** `pg` stores cars and immutable newest-first parking events.
+- **Database:** `pg` stores cars and newest-first parking events, retaining only the latest seven days.
 - **Location:** `navigator.geolocation.getCurrentPosition` captures latitude, longitude, and accuracy.
 - **Navigation:** GPS coordinates open Google Maps directions in a new browser tab; mobile browsers can hand this to an installed maps app.
 - **Localization:** typed English/Hebrew resources, persisted locale, and document-level `dir="rtl"` for Hebrew.
@@ -112,7 +112,7 @@ The UI uses the same models in mock and API modes. Changing `NEXT_PUBLIC_DATA_MO
 
 ## Data Model
 
-`cars` stores display identity, color, illustration style (`sedan`, `suv`, or `hatchback`), and optional plate. Existing browser and database records default to `sedan`. `parking_events` is append-only and stores the acting member, timestamp, and one explicit location type:
+`cars` stores display identity, color, illustration style (`sedan`, `suv`, or `hatchback`), and optional plate. Existing browser and database records default to `sedan`. `parking_events` stores the acting member, timestamp, and one explicit location type:
 
 ```ts
 type ParkingLocation =
@@ -122,6 +122,7 @@ type ParkingLocation =
 
 The latest event is the current parked location. `memberName` is nullable: if this browser has no saved name, the event is stored anonymously and displayed as `Unknown person`. A car with no event shows `Location unknown`.
 
+<<<<<<< HEAD
 ## Location Decision Flow
 
 When the user taps **Park here**, the dialog resolves a single `ParkingLocation` from two candidate sources — a GPS fix and a manual text field — using this priority order:
@@ -162,6 +163,9 @@ Any user keystroke or quick-pick selection clears the `gps` state, so the saved 
 **What "current location" means:**
 
 The current parking is the most recent `parking_event` row (or localStorage entry) within the last 7 days. An older entry or no entry at all displays as `Location unknown`.
+=======
+In API mode, events older than seven days are permanently deleted from PostgreSQL whenever the app loads the car list. This also prunes older existing rows on the next load after deploying the retention change. The cutoff applies to every car using each event's `parked_at` timestamp.
+>>>>>>> bcf73fe (feat: Clean DB all items)
 
 ## Libraries
 

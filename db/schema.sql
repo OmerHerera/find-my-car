@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS parking_events (
   CONSTRAINT valid_location_type CHECK (location->>'type' IN ('gps', 'manual'))
 );
 CREATE INDEX IF NOT EXISTS parking_events_car_time_idx ON parking_events(car_id, parked_at DESC);
+CREATE INDEX IF NOT EXISTS parking_events_parked_at_idx ON parking_events(parked_at);
 
 -- Safe migration for databases initialized before anonymous parking was supported.
 ALTER TABLE parking_events ALTER COLUMN member_name DROP NOT NULL;

@@ -26,6 +26,13 @@ function trimHistory(events: ParkingEvent[]) {
     );
 }
 
+async function deleteExpiredParkingEvents() {
+  const cutoff = new Date(Date.now() - HISTORY_RETENTION_MS);
+  await requirePool().query("DELETE FROM parking_events WHERE parked_at < $1", [
+    cutoff,
+  ]);
+}
+
 export class DatabaseUnavailableError extends Error {}
 function requirePool() {
   if (!pool) throw new DatabaseUnavailableError("Database is not configured");
@@ -33,6 +40,7 @@ function requirePool() {
 }
 
 export async function listCars(): Promise<Car[]> {
+  await deleteExpiredParkingEvents();
   const result = await requirePool()
     .query(`SELECT c.id, c.name, c.color, c.car_style, c.plate,
     COALESCE(json_agg(json_build_object('id', e.id, 'carId', e.car_id, 'memberName', e.member_name, 'parkedAt', e.parked_at, 'location', e.location) ORDER BY e.parked_at DESC) FILTER (WHERE e.id IS NOT NULL), '[]') AS history
